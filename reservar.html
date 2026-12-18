@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book your service · Prime Mobile Detailing (Miami, FL)</title>
+<meta name="description" content="Pick your package, your vehicle and a time. Prime Mobile Detailing comes to your home or office across Greater Miami.">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/svg+xml" href="assets/prime-badge.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root {
+  --brand: #0284c7;
+  --brand-2: #0ea5e9;
+  --brand-soft: #e0f2fe;
+  --brand-ink: #0369a1;
+  --ink: #0f172a;
+  --soft: #475569;
+  --muted: #64748b;
+  --canvas: #eef3f8;
+  --hair: #d7e1ec;
+  --paper: #ffffff;
+  --rail: #0b1220;
+  --rail-raised: #131e33;
+  --rail-line: #22314d;
+  --rail-text: #94a3b8;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warning: #d97706;
+  --attention: #dc2626;
+  --attention-soft: #fee2e2;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(60rem 40rem at 100% 0%, rgba(14, 165, 233, 0.10), transparent 70%),
+    radial-gradient(50rem 36rem at 0% 100%, rgba(37, 99, 235, 0.07), transparent 70%),
+    linear-gradient(180deg, #f6f9fc 0%, var(--canvas) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.top-header {
+  background: var(--rail);
+  color: #fff;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1rem 2.3rem;
+  border-bottom: 1px solid var(--rail-line);
+}
+
+.top-inner {
+  max-width: 42rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: #fff;
+}
+
+.brand-row img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+
+.brand-loc {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--rail-text);
+  font-weight: 500;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--rail-line);
+  background: var(--rail-raised);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+.pill-btn:hover {
+  background: #1c2c48;
+  border-color: var(--brand-2);
+}
+
+.top-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.6vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.top-sub {
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
+  color: var(--rail-text);
+}
+
+.progress-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+.progress-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #0284c7);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.progress-text {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+
+.main-wrap {
+  max-width: 42rem;
+  width: 100%;
+  margin: -1.1rem auto 0;
+  padding: 0 1rem 6rem;
+  flex: 1;
+}
+
+.steps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@keyframes bookingRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bookingPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  65% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes bookingShine {
+  0% { background-position: 160% 0, 0 0; }
+  55%, 100% { background-position: -60% 0, 0 0; }
+}
+
+.step-card {
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.08);
+  animation: bookingRise 0.45s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  transition: border-color 0.35s, box-shadow 0.35s;
+}
+.step-card.is-done {
+  border-color: rgba(2, 132, 199, 0.38);
+  box-shadow: 0 14px 32px -22px rgba(2, 132, 199, 0.45);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background 0.25s;
+}
+.step-card.is-done .step-num {
+  background: var(--success);
+  animation: bookingPop 0.35s ease both;
+}
+
+/* Package Grid */
+.svc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.svc-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--hair);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  font-family: inherit;
+}
+.svc-btn:hover {
+  border-color: #7dd3fc;
+  background: #f8fbff;
+}
+.svc-btn.is-selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.svc-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: var(--brand-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.svc-btn.is-selected .svc-icon {
+  background: var(--brand);
+  color: #fff;
+}
+.svc-main {
+  flex: 1;
+  min-width: 0;
+}
+.svc-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.svc-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.svc-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--brand-ink);
+  white-space: nowrap;
+}
+.svc-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+.svc-desc {
+  font-size: 0.83rem;
+  color: var(--soft);
+  margin: 0.35rem 0 0;
+  line-height: 1.45;
+}
+
+/* Vehicle Sizes */
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.size-btn {
+  padding: 0.65rem 0.6rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--hair);
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: all 0.18s;
+}
+.size-btn:hover { border-color: #7dd3fc; }
+.size-btn.is-selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+@media (min-width: 540px) {
+  .fields-grid--2 { grid-template-columns: 1fr 1fr; }
+  .fields-grid--3 { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field-opt {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.field-input {
+  width: 100%;
+  padding: 0.65rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+.field-input.is-missing {
+  border-color: var(--attention);
+  background: #fffafa;
+}
+
+/* Calendar & Time Slots */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.cal-month {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-transform: capitalize;
+}
+.cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--soft);
+}
+.cal-nav-btn:hover { background: var(--canvas); color: var(--ink); }
+
+.cal-weekdays, .cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.cal-weekdays span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.25rem 0;
+}
+.cal-day {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.cal-day:hover:not(:disabled) {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.cal-day.is-today {
+  border-color: var(--brand);
+}
+.cal-day.is-selected {
+  background: var(--brand) !important;
+  color: #fff !important;
+}
+.cal-day:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.slots-wrap {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--hair);
+}
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.slot-btn {
+  padding: 0.58rem 0.5rem;
+  border-radius: 9px;
+  border: 1.5px solid var(--hair);
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.slot-btn:hover { border-color: #7dd3fc; background: #f8fbff; }
+.slot-btn.is-selected {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Address Autocomplete & Mini Miami Map */
+.addr-box { position: relative; }
+.addr-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.22);
+  max-height: 210px;
+  overflow-y: auto;
+}
+.addr-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.62rem 0.85rem;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.addr-item:hover { background: var(--brand-soft); color: var(--brand-ink); }
+.mini-map {
+  height: 165px;
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--hair);
+  margin-top: 0.75rem;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Submit card */
+.summary-bar {
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.15);
+}
+.summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.summary-total {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.submit-btn {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border: 0;
+  border-radius: 11px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background-image:
+    linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%),
+    linear-gradient(135deg, #0ea5e9, #0284c7);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: bookingShine 4.5s ease-in-out infinite;
+  box-shadow: 0 10px 24px -10px rgba(2, 132, 199, 0.65);
+  transition: transform 0.15s;
+}
+.submit-btn:hover { transform: translateY(-1px); }
+
+.alert-msg {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--attention-soft);
+  color: var(--attention);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* Confirmation card */
+.done-card {
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  padding: 2.2rem 1.4rem;
+  text-align: center;
+  box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.18);
+  animation: bookingRise 0.45s ease both;
+}
+.done-check {
+  width: 66px;
+  height: 66px;
+  border-radius: 999px;
+  background: var(--success);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  box-shadow: 0 12px 28px -8px rgba(22, 163, 74, 0.6);
+  animation: bookingPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.done-receipt {
+  max-width: 24rem;
+  margin: 1.1rem auto;
+  background: var(--canvas);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  font-size: 0.86rem;
+}
+.done-receipt div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.32rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+.done-receipt div:last-child { border-bottom: 0; }
+.done-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 24rem;
+  margin: 1.25rem auto 0;
+}
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+}
+.action-link--primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.action-link--tech {
+  background: var(--rail);
+  border-color: var(--rail);
+  color: #fff;
+}
+
+/* Floating Demo Switcher */
+.demo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(11, 18, 32, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+}
+.demo-bar-tag {
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+}
+.demo-bar a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.demo-bar a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.demo-bar a.is-current {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff;
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="top-inner">
+    <div class="top-row">
+      <a href="index.html" class="brand-row">
+        <img src="assets/prime-badge.svg" alt="Prime Mobile Detailing">
+        <span>
+          <span class="brand-name">Prime Mobile Detailing</span>
+          <span class="brand-loc">Greater Miami, FL · (305) 555-0194</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <a href="index.html" class="pill-btn" id="backLandingBtn">← Landing</a>
+        <button type="button" class="pill-btn" id="langBtn">ES / EN</button>
+      </div>
+    </div>
+    <div>
+      <h1 class="top-title" id="hdrTitle">Book your service</h1>
+      <p class="top-sub" id="hdrSub">Pick your package, your vehicle and a time. We come to you anywhere in Miami.</p>
+    </div>
+    <div class="progress-strip">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+      <span class="progress-text" id="progressText">1 of 5 steps</span>
+    </div>
+  </div>
+</header>
+
+<main class="main-wrap" id="appRoot"></main>
+
+<nav class="demo-bar" aria-label="Prototype views">
+  <span class="demo-bar-tag">Demo</span>
+  <a href="index.html">Landing</a>
+  <a href="reservar.html" class="is-current">Online Booking</a>
+  <a href="sistema.html">Admin System</a>
+  <a href="sistema.html?view=tecnico">Tech App</a>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/demo-store.js"></script>
+<script>
+(() => {
+  const Store = window.PrimeDemoStore;
+  const db = Store.loadDB();
+  const params = new URLSearchParams(window.location.search);
+
+  const COPY = {
+    en: {
+      back: "← Landing",
+      title: "Book your service",
+      sub: "Pick your package, your vehicle and a time. We come to you anywhere in Miami.",
+      progress: (d) => `${d} of 5 steps`,
+      s1: "Choose your package",
+      s2: "Your vehicle",
+      s3: "Day and time",
+      s4: "Where should we go? (Miami area)",
+      s5: "Your contact info",
+      make: "Make",
+      model: "Model",
+      color: "Color",
+      plate: "License plate",
+      opt: "optional",
+      pickDay: "Select an open day to see live available slots.",
+      noSlots: "No times left that day. Try another day.",
+      availSlots: "Available arrival times",
+      street: "Street address in Miami",
+      streetPh: "Start typing (e.g. 1200 Brickell Bay Dr)...",
+      unit: "Apt / Suite / Tower",
+      city: "City / Area",
+      zip: "ZIP code",
+      firstName: "First name",
+      lastName: "Last name",
+      phone: "Phone / WhatsApp",
+      email: "Email",
+      notes: "Anything we should know?",
+      notesPh: "Gate code, visitor parking level, pet hair, stains...",
+      total: "Estimated total",
+      submit: "Confirm mobile booking",
+      missing: "Please complete all highlighted fields and select package, vehicle size, day & time.",
+      doneTitle: "You're booked!",
+      doneSub: (code) => `Your booking code is ${code}. It is now live in the Operations Calendar & Route Map!`,
+      lblPkg: "Package",
+      lblVeh: "Vehicle",
+      lblWhen: "Date & Time",
+      lblWhere: "Location",
+      lblTech: "Assigned Mobile Unit",
+      openAdmin: "View this booking in Admin System →",
+      openTech: "Open in Technician Mobile App →",
+      another: "Book another vehicle",
+      weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      locale: "en-US"
+    },
+    es: {
+      back: "← Landing",
+      title: "Reserva tu servicio",
+      sub: "Elige el paquete, tu vehículo y la hora. Vamos hasta tu casa u oficina en Miami.",
+      progress: (d) => `${d} de 5 pasos`,
+      s1: "Elige tu paquete",
+      s2: "Tu vehículo",
+      s3: "Día y hora",
+      s4: "¿A dónde vamos? (Zona Miami)",
+      s5: "Tus datos de contacto",
+      make: "Marca",
+      model: "Modelo",
+      color: "Color",
+      plate: "Placa",
+      opt: "opcional",
+      pickDay: "Elige un día disponible para ver los horarios libres.",
+      noSlots: "No quedan cupos ese día. Prueba con otra fecha.",
+      availSlots: "Horarios de llegada disponibles",
+      street: "Dirección en Miami",
+      streetPh: "Escribe tu dirección (ej. 1200 Brickell Bay Dr)...",
+      unit: "Apto / Torre / Piso",
+      city: "Ciudad / Zona",
+      zip: "Código postal (ZIP)",
+      firstName: "Nombre",
+      lastName: "Apellido",
+      phone: "Teléfono / WhatsApp",
+      email: "Correo electrónico",
+      notes: "¿Algo que debamos saber?",
+      notesPh: "Código de portón, estacionamiento de visitas, pelos de mascota...",
+      total: "Total estimado",
+      submit: "Confirmar reserva a domicilio",
+      missing: "Completa los campos marcados y asegúrate de elegir paquete, tamaño, día y hora.",
+      doneTitle: "¡Reserva recibida!",
+      doneSub: (code) => `Tu código de reserva es ${code}. ¡Ya apareció automáticamente en el Calendario y Mapa de Rutas del sistema!`,
+      lblPkg: "Paquete",
+      lblVeh: "Vehículo",
+      lblWhen: "Fecha y hora",
+      lblWhere: "Dirección",
+      lblTech: "Unidad móvil asignada",
+      openAdmin: "Ver esta reserva en el Sistema Admin →",
+      openTech: "Ver en la App Móvil del Técnico →",
+      another: "Reservar otro servicio",
+      weekdays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+      locale: "es-US"
+    }
+  };
+
+  let lang = localStorage.getItem("prime-carwash-lang") === "es" ? "es" : "en";
+  if (params.get("lang") === "es" || params.get("lang") === "en") lang = params.get("lang");
+
+  const services = db.services.filter((s) => s.active);
+  const presetPkg = (params.get("package") || "").toLowerCase();
+  const matchedSvc = services.find((s) => s.slug === presetPkg || s.id === presetPkg);
+  const presetSize = params.get("size");
+  const validSizes = ["sedan", "suv", "pickup", "van", "other"];
+
+  const fullNameParam = (params.get("name") || "").trim();
+  const nameParts = fullNameParam ? fullNameParam.split(/\s+/) : [];
+  const vehParam = (params.get("vehicle") || "").trim();
+  const vehParts = vehParam ? vehParam.split(/\s+/) : [];
+
+  const today = Store.todayISO();
+  const initDate = params.get("date") && params.get("date") >= today ? params.get("date") : Store.addDays(today, 1);
+
+  const state = {
+    serviceId: matchedSvc ? matchedSvc.id : (services[1]?.id || services[0]?.id),
+    size: validSizes.includes(presetSize) ? presetSize : "sedan",
+    make: vehParts[0] || "",
+    model: vehParts.slice(1).join(" ") || "",
+    color: "",
+    plate: "",
+    calMonthOffset: 0,
+    date: initDate,
+    startMin: null,
+    line1: params.get("address") || "",
+    unit: "",
+    city: params.get("city") || "Miami",
+    zip: params.get("zip") || "33131",
+    lat: 25.7617,
+    lng: -80.1918,
+    firstName: nameParts[0] || "",
+    lastName: nameParts.slice(1).join(" ") || "",
+    phone: params.get("phone") || "",
+    email: params.get("email") || "",
+    notes: params.get("notes") || "",
+    missing: [],
+    error: "",
+    doneResult: null
+  };
+
+  if (state.zip && Store.MIAMI_ZIP_COORDS[state.zip]) {
+    state.lat = Store.MIAMI_ZIP_COORDS[state.zip][0];
+    state.lng = Store.MIAMI_ZIP_COORDS[state.zip][1];
+    if (!params.get("city")) state.city = Store.MIAMI_ZIP_COORDS[state.zip][2].split(" · ")[0];
+  }
+
+  // Ensure default date isn't Sunday (closed)
+  function isDateOpen(iso) {
+    if (iso < today) return false;
+    const [y, m, d] = iso.split("-").map(Number);
+    const dow = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+    return db.company.hours[dow] != null;
+  }
+  if (!isDateOpen(state.date)) {
+    state.date = Store.addDays(state.date, 1);
+  }
+
+  let miniMap = null;
+  let miniMarker = null;
+
+  function iconSvg(type) {
+    if (type === "check") return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    if (type === "shield") return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5 4.5 5.5v5.6c0 4.6 3.2 8.5 7.5 10.4 4.3-1.9 7.5-5.8 7.5-10.4V5.5z"/><path d="m8.6 12.2 2.3 2.3 4.6-4.8"/></svg>';
+    if (type === "steam") return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3c-1 1.5 1 3 0 4.5M12 3c-1 1.5 1 3 0 4.5M16 3c-1 1.5 1 3 0 4.5"/><path d="M4 11h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z"/></svg>';
+    if (type === "sparkle") return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.8L20 10.8l-6.1 2L12 18.6l-1.9-5.8L4 10.8l6.1-2Z"/></svg>';
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3.5a.5.5 0 0 1-.5-.5v-3.1c0-.5.3-.9.8-1.1l1.9-.7 2.2-3.4A2 2 0 0 1 9.6 7.3h5.6a2 2 0 0 1 1.5.7l3 3.6 1.4.4c.5.1.9.6.9 1.1v3.4a.5.5 0 0 1-.5.5H19"/><path d="M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
+  }
+
+  function stepStatus() {
+    const d1 = Boolean(state.serviceId);
+    const d2 = Boolean(state.size);
+    const d3 = Boolean(state.date && state.startMin !== null);
+    const d4 = Boolean(state.line1.trim() && state.city.trim() && state.zip.trim());
+    const d5 = Boolean(state.firstName.trim() && state.lastName.trim() && state.phone.trim());
+    return [d1, d2, d3, d4, d5];
+  }
+
+  function updateHeader() {
+    const c = COPY[lang];
+    document.documentElement.lang = lang;
+    document.getElementById("backLandingBtn").textContent = c.back;
+    document.getElementById("langBtn").textContent = lang === "en" ? "EN / ES" : "ES / EN";
+    document.getElementById("hdrTitle").textContent = c.title;
+    document.getElementById("hdrSub").textContent = c.sub;
+    const doneCount = stepStatus().filter(Boolean).length;
+    document.getElementById("progressFill").style.width = `${Math.max(15, (doneCount / 5) * 100)}%`;
+    document.getElementById("progressText").textContent = c.progress(doneCount);
+  }
+
+  function buildCalendarDays() {
+    const base = new Date();
+    const viewYear = base.getFullYear();
+    const viewMonth = base.getMonth() + state.calMonthOffset;
+    const first = new Date(viewYear, viewMonth, 1);
+    const y = first.getFullYear();
+    const m = first.getMonth();
+    const monthName = new Intl.DateTimeFormat(COPY[lang].locale, { month: "long", year: "numeric" }).format(first);
+    const startPad = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < startPad; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      cells.push({ d, iso, open: isDateOpen(iso) });
+    }
+    return { monthName, cells };
+  }
+
+  function initMiniMap() {
+    const el = document.getElementById("bookingMiniMap");
+    if (!el) return;
+    if (!window.L) {
+      el.innerHTML = `<svg viewBox="0 0 420 165" style="width:100%;height:100%;display:block;background:#e0f2fe">
+        <rect width="310" height="165" fill="#f1f5f9"/>
+        <path d="M295 0 L280 165 L420 165 L420 0 Z" fill="#bae6fd"/>
+        <path d="M0 92 L290 92 L345 84" stroke="#cbd5e1" stroke-width="4" fill="none"/>
+        <path d="M250 0 L238 165" stroke="#cbd5e1" stroke-width="4" fill="none"/>
+        <circle cx="238" cy="92" r="18" fill="rgba(2,132,199,0.2)"/>
+        <circle cx="238" cy="92" r="8" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+        <text x="224" y="76" text-anchor="end" fill="#0f172a" font-size="11" font-weight="700">${state.city || "Miami"} (${state.zip || "33131"})</text>
+      </svg>`;
+      return;
+    }
+    miniMap = L.map(el, { zoomControl: false, attributionControl: false, scrollWheelZoom: false }).setView([state.lat, state.lng], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(miniMap);
+    miniMarker = L.circleMarker([state.lat, state.lng], {
+      radius: 9,
+      color: "#ffffff",
+      weight: 3,
+      fillColor: "#0284c7",
+      fillOpacity: 1
+    }).addTo(miniMap);
+    miniMap.on("click", (ev) => {
+      state.lat = ev.latlng.lat;
+      state.lng = ev.latlng.lng;
+      miniMarker.setLatLng(ev.latlng);
+    });
+  }
+
+  function render() {
+    updateHeader();
+    const c = COPY[lang];
+    const root = document.getElementById("appRoot");
+
+    if (state.doneResult) {
+      const { appointment, service, vehicle, address, technician } = state.doneResult;
+      const dateFmt = new Intl.DateTimeFormat(c.locale, { weekday: "short", month: "short", day: "numeric" }).format(new Date(appointment.date + "T12:00:00Z"));
+      root.innerHTML = `
+        <section class="done-card">
+          <div class="done-check">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2 style="margin:0;font-family:var(--font-display);font-size:1.65rem">${c.doneTitle}</h2>
+          <p style="margin:0.5rem auto 0;max-width:26rem;color:var(--soft);font-size:0.92rem">${c.doneSub(appointment.code)}</p>
+          <div class="done-receipt">
+            <div><span style="color:var(--soft)">${c.lblPkg}</span><strong>${service.name} (${Store.formatMoney(appointment.priceCents)})</strong></div>
+            <div><span style="color:var(--soft)">${c.lblVeh}</span><strong>${[vehicle.make, vehicle.model].filter(Boolean).join(" ") || Store.VEHICLE_SIZE_LABELS[vehicle.size][lang]} · ${Store.VEHICLE_SIZE_LABELS[vehicle.size][lang]}</strong></div>
+            <div><span style="color:var(--soft)">${c.lblWhen}</span><strong>${dateFmt} · ${Store.formatMinutes(appointment.startMin)}</strong></div>
+            <div><span style="color:var(--soft)">${c.lblWhere}</span><strong>${address.line1}, ${address.city} ${address.zip}</strong></div>
+            <div><span style="color:var(--soft)">${c.lblTech}</span><strong>${technician.name} (${technician.unit.split(" · ")[0]})</strong></div>
+          </div>
+          <div class="done-actions">
+            <a class="action-link action-link--primary" href="sistema.html?view=calendar&date=${appointment.date}&appt=${appointment.id}">${c.openAdmin}</a>
+            <a class="action-link action-link--tech" href="sistema.html?view=tecnico&tech=${technician.id}&date=${appointment.date}&appt=${appointment.id}">${c.openTech}</a>
+            <button type="button" class="action-link" id="bookAnotherBtn">${c.another}</button>
+          </div>
+        </section>
+      `;
+      document.getElementById("bookAnotherBtn").addEventListener("click", () => {
+        state.doneResult = null;
+        state.startMin = null;
+        render();
+      });
+      return;
+    }
+
+    const [d1, d2, d3, d4, d5] = stepStatus();
+    const currentSvc = services.find((s) => s.id === state.serviceId) || services[0];
+    const totalCents = Store.priceForSize(currentSvc, state.size);
+    const cal = buildCalendarDays();
+    const slots = state.date && currentSvc ? Store.availableSlots(Store.loadDB(), state.date, currentSvc.durationMin) : [];
+
+    const stepBadge = (n, done) => `<span class="step-num">${done ? iconSvg("check") : n}</span>`;
+    const miss = (key) => state.missing.includes(key) ? " is-missing" : "";
+
+    root.innerHTML = `
+      <form class="steps-stack" id="publicBookingForm" novalidate>
+        <!-- Step 1: Package -->
+        <section class="step-card${d1 ? " is-done" : ""}">
+          <h2 class="step-head">${stepBadge(1, d1)} ${c.s1}</h2>
+          <div class="svc-list">
+            ${services.map((svc) => {
+              const selected = svc.id === state.serviceId;
+              const p = Store.priceForSize(svc, state.size);
+              const hrs = (svc.durationMin / 60).toFixed(svc.durationMin % 60 === 0 ? 0 : 1);
+              return `
+                <button type="button" class="svc-btn${selected ? " is-selected" : ""}" data-svc="${svc.id}">
+                  <span class="svc-icon">${iconSvg(svc.icon)}</span>
+                  <span class="svc-main">
+                    <span class="svc-title-row">
+                      <span class="svc-name">${svc.name}</span>
+                      <span class="svc-price">${Store.formatMoney(p)}</span>
+                    </span>
+                    <div class="svc-meta">~${hrs} h · ${Store.VEHICLE_SIZE_LABELS[state.size][lang]}</div>
+                    <p class="svc-desc">${lang === "en" ? (svc.descriptionEn || svc.description) : svc.description}</p>
+                  </span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <!-- Step 2: Vehicle -->
+        <section class="step-card${d2 ? " is-done" : ""}">
+          <h2 class="step-head">${stepBadge(2, d2)} ${c.s2}</h2>
+          <div class="size-grid">
+            ${Object.entries(Store.VEHICLE_SIZE_LABELS).map(([k, labels]) => `
+              <button type="button" class="size-btn${state.size === k ? " is-selected" : ""}" data-size="${k}">
+                <span>${labels[lang]}</span>
+                <span style="font-size:0.75rem;color:var(--muted)">${Store.formatMoney(Store.priceForSize(currentSvc, k))}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="fields-grid fields-grid--3">
+            <label class="field-label">
+              <span>${c.make} <span class="field-opt">(${c.opt})</span></span>
+              <input class="field-input" name="make" value="${state.make}" placeholder="e.g. BMW, Porsche, Ford">
+            </label>
+            <label class="field-label">
+              <span>${c.model} <span class="field-opt">(${c.opt})</span></span>
+              <input class="field-input" name="model" value="${state.model}" placeholder="e.g. X5, Cayenne, F-150">
+            </label>
+            <label class="field-label">
+              <span>${c.color} <span class="field-opt">(${c.opt})</span></span>
+              <input class="field-input" name="color" value="${state.color}" placeholder="e.g. Black, Silver">
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 3: Day and Time -->
+        <section class="step-card${d3 ? " is-done" : ""}">
+          <h2 class="step-head">${stepBadge(3, d3)} ${c.s3}</h2>
+          <div class="cal-header">
+            <button type="button" class="cal-nav-btn" id="prevMonthBtn" ${state.calMonthOffset <= 0 ? "disabled" : ""}>‹</button>
+            <span class="cal-month">${cal.monthName}</span>
+            <button type="button" class="cal-nav-btn" id="nextMonthBtn">›</button>
+          </div>
+          <div class="cal-weekdays">
+            ${c.weekdays.map((w) => `<span>${w}</span>`).join("")}
+          </div>
+          <div class="cal-days">
+            ${cal.cells.map((cell) => {
+              if (!cell) return `<span></span>`;
+              const sel = cell.iso === state.date;
+              const isToday = cell.iso === today;
+              return `<button type="button" class="cal-day${sel ? " is-selected" : ""}${isToday ? " is-today" : ""}" data-date="${cell.iso}" ${cell.open ? "" : "disabled"}>${cell.d}</button>`;
+            }).join("")}
+          </div>
+          <div class="slots-wrap">
+            <div style="font-size:0.82rem;font-weight:600;color:var(--soft)">${state.date ? c.availSlots : c.pickDay}</div>
+            ${state.date ? (
+              slots.length ? `<div class="slots-grid">${slots.map((min) => `
+                <button type="button" class="slot-btn${state.startMin === min ? " is-selected" : ""}" data-slot="${min}">${Store.formatMinutes(min)}</button>
+              `).join("")}</div>` : `<p style="font-size:0.84rem;color:var(--warning);margin:0.5rem 0 0">${c.noSlots}</p>`
+            ) : ""}
+          </div>
+        </section>
+
+        <!-- Step 4: Miami Address + Live Map Pin -->
+        <section class="step-card${d4 ? " is-done" : ""}">
+          <h2 class="step-head">${stepBadge(4, d4)} ${c.s4}</h2>
+          <div class="fields-grid">
+            <div class="addr-box">
+              <label class="field-label">
+                <span>${c.street} *</span>
+                <input class="field-input${miss("line1")}" id="addrInput" name="line1" autocomplete="off" value="${state.line1}" placeholder="${c.streetPh}">
+              </label>
+              <div class="addr-dropdown" id="addrDropdown" hidden></div>
+            </div>
+            <div class="fields-grid fields-grid--3">
+              <label class="field-label">
+                <span>${c.unit} <span class="field-opt">(${c.opt})</span></span>
+                <input class="field-input" name="unit" value="${state.unit}" placeholder="Apt / PH / P2">
+              </label>
+              <label class="field-label">
+                <span>${c.city} *</span>
+                <input class="field-input${miss("city")}" id="cityInput" name="city" value="${state.city}" placeholder="Miami">
+              </label>
+              <label class="field-label">
+                <span>${c.zip} *</span>
+                <input class="field-input${miss("zip")}" id="zipField" name="zip" maxlength="5" value="${state.zip}" placeholder="33131">
+              </label>
+            </div>
+          </div>
+          <div class="mini-map" id="bookingMiniMap" aria-label="Miami service location pin"></div>
+        </section>
+
+        <!-- Step 5: Contact -->
+        <section class="step-card${d5 ? " is-done" : ""}">
+          <h2 class="step-head">${stepBadge(5, d5)} ${c.s5}</h2>
+          <div class="fields-grid fields-grid--2">
+            <label class="field-label">
+              <span>${c.firstName} *</span>
+              <input class="field-input${miss("firstName")}" name="firstName" value="${state.firstName}" placeholder="Alejandro">
+            </label>
+            <label class="field-label">
+              <span>${c.lastName} *</span>
+              <input class="field-input${miss("lastName")}" name="lastName" value="${state.lastName}" placeholder="Gómez">
+            </label>
+            <label class="field-label">
+              <span>${c.phone} *</span>
+              <input class="field-input${miss("phone")}" name="phone" type="tel" value="${state.phone}" placeholder="(305) 555-0199">
+            </label>
+            <label class="field-label">
+              <span>${c.email} <span class="field-opt">(${c.opt})</span></span>
+              <input class="field-input" name="email" type="email" value="${state.email}" placeholder="you@miami.com">
+            </label>
+          </div>
+          <label class="field-label" style="margin-top:0.75rem">
+            <span>${c.notes} <span class="field-opt">(${c.opt})</span></span>
+            <textarea class="field-input" name="notes" rows="2" placeholder="${c.notesPh}">${state.notes}</textarea>
+          </label>
+        </section>
+
+        ${state.error ? `<div class="alert-msg">${state.error}</div>` : ""}
+
+        <section class="summary-bar">
+          <div class="summary-row">
+            <div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--soft)">${c.total}</div>
+              <div style="font-size:0.86rem;color:var(--ink);font-weight:600">${currentSvc.name} · ${Store.VEHICLE_SIZE_LABELS[state.size][lang]}</div>
+            </div>
+            <div class="summary-total">${Store.formatMoney(totalCents)}</div>
+          </div>
+          <button type="submit" class="submit-btn">${c.submit}</button>
+        </section>
+      </form>
+    `;
+
+    initMiniMap();
+    bindEvents();
+  }
+
+  function bindEvents() {
+    const form = document.getElementById("publicBookingForm");
+    if (!form) return;
+
+    form.querySelectorAll("[data-svc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.serviceId = btn.dataset.svc;
+        state.startMin = null;
+        render();
+      });
+    });
+
+    form.querySelectorAll("[data-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.size = btn.dataset.size;
+        render();
+      });
+    });
+
+    const prevBtn = document.getElementById("prevMonthBtn");
+    const nextBtn = document.getElementById("nextMonthBtn");
+    if (prevBtn) prevBtn.addEventListener("click", () => { state.calMonthOffset = Math.max(0, state.calMonthOffset - 1); render(); });
+    if (nextBtn) nextBtn.addEventListener("click", () => { state.calMonthOffset += 1; render(); });
+
+    form.querySelectorAll("[data-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.date = btn.dataset.date;
+        state.startMin = null;
+        render();
+      });
+    });
+
+    form.querySelectorAll("[data-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.startMin = Number(btn.dataset.slot);
+        render();
+      });
+    });
+
+    // Live sync text inputs into state without full re-render on keystroke
+    ["make", "model", "color", "line1", "unit", "city", "zip", "firstName", "lastName", "phone", "email", "notes"].forEach((field) => {
+      const el = form.elements.namedItem(field);
+      if (!el) return;
+      el.addEventListener("input", () => {
+        state[field] = el.value;
+        el.classList.remove("is-missing");
+        if (field === "zip" && Store.MIAMI_ZIP_COORDS[el.value.trim()]) {
+          const [lat, lng, areaName] = Store.MIAMI_ZIP_COORDS[el.value.trim()];
+          state.lat = lat;
+          state.lng = lng;
+          state.city = areaName.split(" · ")[0];
+          const cityEl = document.getElementById("cityInput");
+          if (cityEl) cityEl.value = state.city;
+          if (miniMap && miniMarker) {
+            miniMap.flyTo([lat, lng], 13, { duration: 0.7 });
+            miniMarker.setLatLng([lat, lng]);
+          }
+        }
+        updateHeader();
+      });
+    });
+
+    // Miami Address Autocomplete
+    const addrInput = document.getElementById("addrInput");
+    const addrDropdown = document.getElementById("addrDropdown");
+    if (addrInput && addrDropdown) {
+      const showSuggestions = () => {
+        const q = addrInput.value.trim().toLowerCase();
+        const matches = Store.MIAMI_ADDRESS_SUGGESTIONS.filter((a) =>
+          !q || a.line1.toLowerCase().includes(q) || a.city.toLowerCase().includes(q) || a.zip.includes(q)
+        ).slice(0, 6);
+        if (!matches.length) {
+          addrDropdown.hidden = true;
+          return;
+        }
+        addrDropdown.innerHTML = matches.map((m, i) => `
+          <button type="button" class="addr-item" data-idx="${i}">
+            <span>📍</span>
+            <span><strong>${m.line1}</strong>, ${m.city}, FL ${m.zip}</span>
+          </button>
+        `).join("");
+        addrDropdown.hidden = false;
+        addrDropdown.querySelectorAll("[data-idx]").forEach((itemBtn) => {
+          itemBtn.addEventListener("mousedown", (ev) => {
+            ev.preventDefault();
+            const picked = matches[Number(itemBtn.dataset.idx)];
+            state.line1 = picked.line1;
+            state.city = picked.city;
+            state.zip = picked.zip;
+            state.lat = picked.lat;
+            state.lng = picked.lng;
+            addrInput.value = picked.line1;
+            document.getElementById("cityInput").value = picked.city;
+            document.getElementById("zipField").value = picked.zip;
+            addrDropdown.hidden = true;
+            if (miniMap && miniMarker) {
+              miniMap.flyTo([picked.lat, picked.lng], 14, { duration: 0.7 });
+              miniMarker.setLatLng([picked.lat, picked.lng]);
+            }
+            updateHeader();
+          });
+        });
+      };
+      addrInput.addEventListener("focus", showSuggestions);
+      addrInput.addEventListener("input", showSuggestions);
+      addrInput.addEventListener("blur", () => setTimeout(() => { addrDropdown.hidden = true; }, 160));
+    }
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const req = ["line1", "city", "zip", "firstName", "lastName", "phone"].filter((k) => !String(state[k] || "").trim());
+      if (!state.serviceId) req.push("service");
+      if (!state.size) req.push("size");
+      if (!state.date || state.startMin === null) req.push("time");
+      state.missing = req;
+      if (req.length > 0) {
+        state.error = COPY[lang].missing;
+        render();
+        return;
+      }
+      state.error = "";
+      state.doneResult = Store.createPublicBooking(state);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    });
+  }
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    lang = lang === "en" ? "es" : "en";
+    try { localStorage.setItem("prime-carwash-lang", lang); } catch (e) {}
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
