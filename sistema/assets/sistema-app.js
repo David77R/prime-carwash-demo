@@ -1722,7 +1722,7 @@
             <div class="demo-cred-box">
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.74rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.05em">
                 <span>Usuarios de ejemplo creados</span>
-                <span>Clave: PrimeMiami2026</span>
+                <span style="text-transform:none;font-family:monospace;font-size:0.78rem">Clave: PrimeMiami2026</span>
               </div>
               ${users.map((u) => `
                 <button type="button" class="demo-user-pill" data-instant-user="${u.id}">
@@ -2149,8 +2149,8 @@
         ui.loginEmail = email;
         ui.loginPassword = pwd;
         const users = db.users || [];
-        const found = users.find((u) => u.email.toLowerCase() === email && u.password === pwd)
-          || (pwd === "PrimeMiami2026" ? users.find((u) => u.role === ui.loginRole) : null);
+        const found = users.find((u) => u.email.toLowerCase() === email && u.password.toLowerCase() === pwd.toLowerCase())
+          || (pwd.toLowerCase() === "primemiami2026" ? users.find((u) => u.role === ui.loginRole) : null);
         if (!found) {
           ui.loginError = "Credenciales inválidas. Usa el usuario de ejemplo preconfigurado (clave: PrimeMiami2026).";
           renderAll();
