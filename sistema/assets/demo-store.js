@@ -1,6 +1,6 @@
 /* Shared client-side persistence & Miami Carwash seed store for Prime Mobile Detailing Demo */
 (function (global) {
-  const STORAGE_KEY = "prime_carwash_sistema_db_v2";
+  const STORAGE_KEY = "prime_carwash_sistema_db_v3";
 
   function pad(n) {
     return String(n).padStart(2, "0");
@@ -139,8 +139,8 @@
       users: [
         {
           id: "usr-admin-1",
-          email: "sofia@primemobiledetailing.com",
-          password: "PrimeMiami2026",
+          email: "demo@gmail.com",
+          password: "demo123",
           name: "Sofía Morales",
           initials: "SM",
           role: "admin",
@@ -149,8 +149,8 @@
         },
         {
           id: "usr-tech-1",
-          email: "carlos@primemobiledetailing.com",
-          password: "PrimeMiami2026",
+          email: "demo@gmail.com",
+          password: "demo123",
           name: "Carlos Méndez",
           initials: "CM",
           role: "tecnico",
@@ -321,7 +321,7 @@
         }
       ],
       agents: [
-        { id: "ag-1", name: "Sofía Morales", role: "admin", email: "sofia@primemobiledetailing.com", phone: "(305) 555-0110", commissionPct: 0, active: true },
+        { id: "ag-1", name: "Sofía Morales", role: "admin", email: "demo@gmail.com", phone: "(305) 555-0110", commissionPct: 0, active: true },
         { id: "ag-2", name: "Valeria Ríos", role: "agent", email: "valeria@primemobiledetailing.com", phone: "(305) 555-0124", commissionPct: 8, active: true }
       ],
       customers: [

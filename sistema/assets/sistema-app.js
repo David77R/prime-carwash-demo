@@ -17,7 +17,7 @@
   const WEEKDAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
   const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-  const SESSION_KEY = "prime_carwash_sistema_session_v2";
+  const SESSION_KEY = "prime_carwash_sistema_session_v3";
   function loadSession() {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
@@ -34,7 +34,7 @@
   const savedSession = loadSession();
   const viewParam = urlParams.get("view");
   const defaultAdmin = (db.users && db.users[0]) || {
-    id: "usr-admin-1", email: "sofia@primemobiledetailing.com", name: "Sofía Morales", initials: "SM", role: "admin", roleLabel: "Administradora General · Miami"
+    id: "usr-admin-1", email: "demo@gmail.com", password: "demo123", name: "Sofía Morales", initials: "SM", role: "admin", roleLabel: "Administradora General · Miami"
   };
 
   let initialMode = "login";
@@ -46,8 +46,8 @@
     mode: initialMode,
     currentUser: savedSession || defaultAdmin,
     loginRole: "admin",
-    loginEmail: defaultAdmin.email,
-    loginPassword: defaultAdmin.password || "PrimeMiami2026",
+    loginEmail: "demo@gmail.com",
+    loginPassword: "demo123",
     loginShowPwd: false,
     loginError: "",
     section: ["home", "orders", "customers", "services", "calendar", "agents", "technicians", "reports", "alerts", "worksheet", "invoice"].includes(viewParam)
@@ -1694,7 +1694,7 @@
             <form id="systemLoginForm" style="margin-top:1.05rem;display:flex;flex-direction:column;gap:0.85rem">
               <div>
                 <label for="loginEmailInp" style="display:block;font-size:0.8rem;font-weight:600;color:#cbd5e1">Correo electrónico</label>
-                <input id="loginEmailInp" name="email" type="email" required class="login-field-inp" value="${esc(ui.loginEmail)}" placeholder="sofia@primemobiledetailing.com">
+                <input id="loginEmailInp" name="email" type="email" required class="login-field-inp" value="${esc(ui.loginEmail)}" placeholder="demo@gmail.com">
               </div>
 
               <div>
@@ -1721,16 +1721,16 @@
 
             <div class="demo-cred-box">
               <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.74rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.05em">
-                <span>Usuarios de ejemplo creados</span>
-                <span style="text-transform:none;font-family:monospace;font-size:0.78rem">Clave: PrimeMiami2026</span>
+                <span>Usuario Demo Creado</span>
+                <span style="text-transform:none;font-family:monospace;font-size:0.8rem">Clave: demo123</span>
               </div>
               ${users.map((u) => `
                 <button type="button" class="demo-user-pill" data-instant-user="${u.id}">
                   <span style="display:flex;align-items:center;gap:0.55rem;min-width:0">
                     <span class="actor-avatar" style="width:28px;height:28px;font-size:0.7rem">${esc(u.initials)}</span>
                     <span style="min-width:0">
-                      <strong style="display:block;font-size:0.79rem;color:#fff">${esc(u.name)} (${u.role === "admin" ? "Admin" : "Van #1"})</strong>
-                      <span style="display:block;font-size:0.71rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</span>
+                      <strong style="display:block;font-size:0.79rem;color:#fff">${u.role === "admin" ? "Vista Administrador" : "Vista App Técnico (Van #1)"} · ${esc(u.name)}</strong>
+                      <span style="display:block;font-size:0.72rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis">${esc(u.email)} · demo123</span>
                     </span>
                   </span>
                   <span style="color:#38bdf8;font-weight:700;font-size:0.74rem;white-space:nowrap">Entrar →</span>
@@ -2149,10 +2149,10 @@
         ui.loginEmail = email;
         ui.loginPassword = pwd;
         const users = db.users || [];
-        const found = users.find((u) => u.email.toLowerCase() === email && u.password.toLowerCase() === pwd.toLowerCase())
-          || (pwd.toLowerCase() === "primemiami2026" ? users.find((u) => u.role === ui.loginRole) : null);
+        const found = users.find((u) => u.role === ui.loginRole && u.email.toLowerCase() === email && u.password.toLowerCase() === pwd.toLowerCase())
+          || users.find((u) => u.email.toLowerCase() === email && u.password.toLowerCase() === pwd.toLowerCase());
         if (!found) {
-          ui.loginError = "Credenciales inválidas. Usa el usuario de ejemplo preconfigurado (clave: PrimeMiami2026).";
+          ui.loginError = "Credenciales inválidas. Usa el usuario demo@gmail.com y contraseña demo123.";
           renderAll();
           return;
         }
