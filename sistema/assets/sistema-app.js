@@ -17,7 +17,7 @@
   const WEEKDAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
   const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-  const SESSION_KEY = "prime_carwash_sistema_session_v3";
+  const SESSION_KEY = "prime_carwash_sistema_session_v4";
   function loadSession() {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
@@ -34,7 +34,7 @@
   const savedSession = loadSession();
   const viewParam = urlParams.get("view");
   const defaultAdmin = (db.users && db.users[0]) || {
-    id: "usr-admin-1", email: "demo@gmail.com", password: "demo123", name: "Sofía Morales", initials: "SM", role: "admin", roleLabel: "Administradora General · Miami"
+    id: "usr-demo", email: "demo@gmail.com", password: "demo123", name: "Demo", initials: "DM", role: "admin", roleLabel: "Administrador · Miami"
   };
 
   let initialMode = "login";
@@ -66,7 +66,9 @@
     editingServiceId: null,
     pendingDamagePoint: null,
     pendingDamageKind: "scratch",
-    orderPreset: null
+    orderPreset: null,
+    mobileMenuOpen: false,
+    navStack: []
   };
 
   let opsMap = null;
@@ -236,6 +238,8 @@
       eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
       eyeOff: '<path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 5.1-5.8M9.9 5.2A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a18.4 18.4 0 0 1-2.3 3.4"/><path d="M3 3l18 18"/>',
       arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+      menu: '<path d="M4 6.5h16M4 12h16M4 17.5h11"/>',
       shield: '<path fill="currentColor" fill-opacity="0.14" d="M12 2.5 4.5 5.5v5.6c0 4.6 3.2 8.5 7.5 10.4 4.3-1.9 7.5-5.8 7.5-10.4V5.5z"/><path class="s-check-draw" d="m8.6 12.2 2.3 2.3 4.6-4.8"/>'
     };
     return `<svg class="s-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.home}</svg>`;
@@ -291,26 +295,34 @@
       <div class="page-wrap">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0 0 2px">${tInfo.weekday} ${tInfo.d} de ${tInfo.month} · Miami, FL</p>
-            <h1 class="page-title">Panel Operativo · Hola, ${esc((ui.currentUser?.name || "Sofía").split(" ")[0])}</h1>
+            <p class="page-sub" style="margin:0 0 2px">${tInfo.weekday} ${tInfo.d} de ${tInfo.month} · Miami</p>
+            <h1 class="page-title">Hola, ${esc(ui.currentUser?.name || "Demo")}</h1>
           </div>
-          ${nextAppt ? `
-            <button type="button" class="btn" style="background:var(--brand-soft);border-color:#7dd3fc;color:var(--brand-ink)" data-open-appt="${nextAppt.id}">
-              ${icon("wrench", 16)}
-              <span><strong>${nextAppt.status === "in_progress" ? "En servicio ahora" : "Próximo lavado"}: ${Store.formatMinutes(nextAppt.startMin)}</strong> · ${esc(nextAppt.service.shortName || nextAppt.service.name)} · ${esc(nextAppt.customer.firstName)} (${esc(nextAppt.address.city)})</span>
-            </button>
-          ` : ""}
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-brand btn-sm" data-nav="orders">${icon("plus", 15)} Nuevo pedido</button>
+            <button type="button" class="btn btn-sm" data-nav-cal="map">${icon("routeMap", 15)} Rutas GPS</button>
+          </div>
         </div>
 
-        <nav style="display:flex;flex-wrap:wrap;gap:0.55rem">
-          <button type="button" class="btn btn-brand" data-nav="orders">${icon("plus", 16)} Nuevo pedido</button>
-          <button type="button" class="btn" data-nav="customers" data-new-cust="1">${icon("users", 16)} Nuevo cliente</button>
-          <button type="button" class="btn" data-nav-cal="day">${icon("calendar", 16)} Calendario de hoy</button>
-          <button type="button" class="btn" data-nav-cal="map">${icon("pin", 16)} Mapa y rutas Miami</button>
-          <button type="button" class="btn" data-nav="alerts">${icon("bell", 16)} Alertas</button>
-          <button type="button" class="btn" data-nav="reports">${icon("report", 16)} Reportes</button>
-          <button type="button" class="btn" style="border-color:#7dd3fc;color:var(--brand-ink)" data-switch-mode="tecnico">${icon("mobile", 16)} Ver App Móvil del Técnico</button>
-        </nav>
+        ${nextAppt ? `
+          <button type="button" class="live-strip" data-open-appt="${nextAppt.id}">
+            <div style="display:flex;align-items:center;gap:0.7rem;min-width:0">
+              <span class="live-pulse-dot"></span>
+              <div style="min-width:0">
+                <div style="font-size:0.72rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">
+                  ${nextAppt.status === "in_progress" ? "En servicio ahora" : "Próximo servicio"} · ${Store.formatMinutes(nextAppt.startMin)}
+                </div>
+                <div style="font-size:0.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                  ${esc(nextAppt.customer.firstName)} ${esc(nextAppt.customer.lastName)} · ${esc(nextAppt.service.shortName || nextAppt.service.name)}
+                </div>
+                <div style="font-size:0.75rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                  ${esc(nextAppt.address.city)} · ${esc(nextAppt.technician.name)}
+                </div>
+              </div>
+            </div>
+            <span style="color:#38bdf8;flex-shrink:0">${icon("arrowRight", 18)}</span>
+          </button>
+        ` : ""}
 
         <div class="kpi-grid">
           <button type="button" class="kpi-card" data-nav-cal="day">
@@ -622,7 +634,7 @@
       <div class="page-wrap">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0 0 2px">${ui.calMode === "map" ? " Planificador de rutas y despacho GPS · Greater Miami" : "Agenda operativa por unidad móvil"}</p>
+            <p class="page-sub" style="margin:0 0 2px">${ui.calMode === "map" ? "Rutas GPS · Miami" : "Agenda por van"}</p>
             <h1 class="page-title">${dInfo.long}</h1>
           </div>
         </div>
@@ -783,7 +795,7 @@
       <div class="page-wrap" style="max-width:54rem">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0 0 2px">Agendar lavado o detallado a domicilio en Miami</p>
+            <p class="page-sub" style="margin:0 0 2px">Miami, FL</p>
             <h1 class="page-title">Nuevo pedido</h1>
           </div>
         </div>
@@ -896,7 +908,7 @@
       return `
         <div class="page-wrap">
           <div>
-            <button type="button" class="btn btn-sm" id="backCustomersBtn">← Volver a clientes</button>
+            <button type="button" class="btn-back" id="backCustomersBtn">${icon("arrowLeft", 15)}<span>Anterior</span></button>
           </div>
           <div class="page-head">
             <div>
@@ -989,7 +1001,7 @@
       <div class="page-wrap">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0">Directorio con vehículos registrados y ubicaciones en Miami</p>
+            <p class="page-sub" style="margin:0">Flota y direcciones</p>
             <h1 class="page-title">Clientes (${db.customers.length})</h1>
           </div>
           <div style="display:flex;gap:0.5rem">
@@ -1031,7 +1043,7 @@
       <div class="page-wrap">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0">Catálogo configurado por tamaño de vehículo y sincronizado con hojas de trabajo</p>
+            <p class="page-sub" style="margin:0">Tarifas por tamaño</p>
             <h1 class="page-title">Paquetes y Servicios</h1>
           </div>
         </div>
@@ -1073,7 +1085,7 @@
       <div class="page-wrap">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0">Unidades móviles equipadas con agua, generador y vapor en Miami</p>
+            <p class="page-sub" style="margin:0">Unidades activas</p>
             <h1 class="page-title">Técnicos y Vans Móviles</h1>
           </div>
         </div>
@@ -1108,7 +1120,7 @@
       <div class="page-wrap" style="max-width:56rem">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0">Equipo administrativo y despacho telefónico / WhatsApp</p>
+            <p class="page-sub" style="margin:0">Equipo de despacho</p>
             <h1 class="page-title">Agentes y Administradores</h1>
           </div>
         </div>
@@ -1142,7 +1154,7 @@
       <div class="page-wrap" style="max-width:54rem">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0">Supervisión automática de reservas web, choques de horario y cobros pendientes</p>
+            <p class="page-sub" style="margin:0">Pendientes de atención</p>
             <h1 class="page-title">Centro de Alertas (${alerts.length})</h1>
           </div>
         </div>
@@ -1176,7 +1188,7 @@
       <div class="page-wrap">
         <div class="page-head">
           <div>
-            <p class="page-sub" style="margin:0">Rendimiento por unidad móvil, paquete y comisiones de agentes</p>
+            <p class="page-sub" style="margin:0">Resumen financiero</p>
             <h1 class="page-title">Reportes Financieros</h1>
           </div>
           <div style="display:flex;gap:0.5rem">
@@ -1240,7 +1252,7 @@
     return `
       <div class="page-wrap" style="max-width:52rem">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm" id="closeWorksheetBtn">← ${isTechMode ? "Volver a mis citas" : "Volver al calendario"}</button>
+          <button type="button" class="btn-back" id="closeWorksheetBtn">${icon("arrowLeft", 15)}<span>Anterior</span></button>
           <div style="display:flex;gap:0.45rem;align-items:center">
             <button type="button" class="btn btn-sm" data-open-invoice="${a.id}">${icon("print", 14)} Ver Recibo / PDF</button>
             ${raw.status !== "completed" ? `<button type="button" class="btn btn-success btn-sm" id="finishServiceBtn">${icon("checkCircle", 15)} Completar servicio</button>` : ""}
@@ -1442,7 +1454,7 @@
     return `
       <div class="page-wrap" style="max-width:44rem">
         <div class="no-print" style="display:flex;justify-content:space-between;align-items:center">
-          <button type="button" class="btn btn-sm" id="closeInvoiceBtn">← Volver</button>
+          <button type="button" class="btn-back" id="closeInvoiceBtn">${icon("arrowLeft", 15)}<span>Anterior</span></button>
           <button type="button" class="btn btn-brand btn-sm" onclick="window.print()">${icon("print", 15)} Imprimir / Guardar PDF</button>
         </div>
         <section class="card" style="padding:2rem">
@@ -1520,12 +1532,11 @@
     return `
       <div class="tech-shell">
         <header class="tech-header">
-          <img src="assets/prime-badge.svg" alt="Prime" width="34" height="34" style="border-radius:9px">
-          <strong style="font-family:var(--font-display);font-size:0.95rem">Portal del Técnico · Miami</strong>
+          <button type="button" class="btn btn-sm" data-switch-mode="admin" style="background:var(--rail-raised);color:#fff;border-color:var(--rail-line)">${icon("arrowLeft", 15)} Anterior</button>
+          <strong style="font-family:var(--font-display);font-size:0.92rem">App Técnico</strong>
           <select class="inp" id="techActorSwitch" style="width:auto;margin-left:auto;background:var(--rail-raised);color:#fff;border-color:var(--rail-line);padding:0.35rem 0.6rem;font-size:0.8rem">
             ${db.technicians.map((t) => `<option value="${t.id}" ${t.id === tech.id ? "selected" : ""}>${esc(t.name)} (${esc(t.unit.split(" · ")[0])})</option>`).join("")}
           </select>
-          <button type="button" class="btn btn-sm" data-switch-mode="admin" style="background:rgba(255,255,255,0.1);color:#fff;border-color:transparent">${icon("building", 14)} Panel Admin</button><button type="button" class="btn btn-sm" data-logout-trigger="1" style="background:rgba(239,68,68,0.18);color:#fecaca;border-color:transparent" title="Cerrar sesión">${icon("logout", 14)}</button>
         </header>
 
         ${ui.worksheetApptId ? renderWorksheet(ui.worksheetApptId, true) : `
@@ -1638,12 +1649,12 @@
           </div>
 
           <div style="position:relative;z-index:2;max-width:34rem;margin:2.2rem 0">
-            <h1 style="font-family:var(--font-display);font-size:clamp(2rem,3.8vw,3.05rem);line-height:1.08;margin:0;letter-spacing:-0.02em">
-              Cada cita, cada ruta GPS, cada van móvil.
+            <h1 style="font-family:var(--font-display);font-size:clamp(1.85rem,3.6vw,2.9rem);line-height:1.08;margin:0;letter-spacing:-0.02em">
+              Citas, rutas GPS y vans.
               <span style="display:block;color:#38bdf8;margin-top:0.2rem">En tiempo real.</span>
             </h1>
-            <p style="color:#94a3b8;font-size:0.95rem;line-height:1.62;margin:1rem 0 1.4rem">
-              Sistema integral de despacho y control en campo: agenda por técnico, optimización de rutas en Miami, hoja de trabajo con diagrama interactivo de daños, evidencia fotográfica y portal móvil para cada unidad.
+            <p style="color:#94a3b8;font-size:0.9rem;line-height:1.5;margin:0.85rem 0 1.25rem">
+              Despacho móvil, inspección con diagrama de daños y control por técnico en Miami.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:0.55rem">
               <span style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.75rem;border-radius:999px;background:rgba(14,165,233,0.14);border:1px solid rgba(56,189,248,0.3);font-size:0.78rem;color:#e0f2fe">
@@ -1720,22 +1731,20 @@
             </form>
 
             <div class="demo-cred-box">
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.74rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.05em">
-                <span>Usuario Demo Creado</span>
-                <span style="text-transform:none;font-family:monospace;font-size:0.8rem">Clave: demo123</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.73rem;color:#7dd3fc;font-weight:700;text-transform:uppercase;letter-spacing:0.05em">
+                <span>Acceso Demo</span>
+                <span style="text-transform:none;font-family:monospace;font-size:0.79rem">demo123</span>
               </div>
-              ${users.map((u) => `
-                <button type="button" class="demo-user-pill" data-instant-user="${u.id}">
-                  <span style="display:flex;align-items:center;gap:0.55rem;min-width:0">
-                    <span class="actor-avatar" style="width:28px;height:28px;font-size:0.7rem">${esc(u.initials)}</span>
-                    <span style="min-width:0">
-                      <strong style="display:block;font-size:0.79rem;color:#fff">${u.role === "admin" ? "Vista Administrador" : "Vista App Técnico (Van #1)"} · ${esc(u.name)}</strong>
-                      <span style="display:block;font-size:0.72rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis">${esc(u.email)} · demo123</span>
-                    </span>
+              <button type="button" class="demo-user-pill" data-instant-user="usr-demo">
+                <span style="display:flex;align-items:center;gap:0.55rem;min-width:0">
+                  <span class="actor-avatar" style="width:28px;height:28px;font-size:0.7rem">DM</span>
+                  <span style="min-width:0">
+                    <strong style="display:block;font-size:0.82rem;color:#fff">Demo</strong>
+                    <span style="display:block;font-size:0.72rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis">demo@gmail.com</span>
                   </span>
-                  <span style="color:#38bdf8;font-weight:700;font-size:0.74rem;white-space:nowrap">Entrar →</span>
-                </button>
-              `).join("")}
+                </span>
+                <span style="color:#38bdf8;font-weight:700;font-size:0.76rem;white-space:nowrap">Entrar →</span>
+              </button>
             </div>
           </div>
         </section>
@@ -1987,6 +1996,21 @@
       { key: "alerts", label: "Alertas", icon: "bell", badge: alerts.length }
     ];
 
+    const sectionTitles = {
+      home: "Prime Ops",
+      calendar: ui.calMode === "map" ? "Mapa y Rutas" : "Calendario",
+      orders: "Nuevo pedido",
+      customers: ui.selectedCustomerId ? "Ficha cliente" : "Clientes",
+      services: "Paquetes",
+      technicians: "Técnicos",
+      agents: "Agentes",
+      reports: "Reportes",
+      alerts: "Alertas",
+      worksheet: "Hoja de trabajo",
+      invoice: "Recibo"
+    };
+    const showGlobalBack = ui.section !== "home" && ui.section !== "worksheet" && ui.section !== "invoice" && !(ui.section === "customers" && ui.selectedCustomerId);
+
     let mainPage = "";
     if (ui.section === "worksheet" && ui.worksheetApptId) mainPage = renderWorksheet(ui.worksheetApptId, false);
     else if (ui.section === "invoice" && ui.invoiceApptId) mainPage = renderInvoice(ui.invoiceApptId);
@@ -1999,6 +2023,13 @@
     else if (ui.section === "reports") mainPage = renderReports();
     else if (ui.section === "alerts") mainPage = renderAlerts();
     else mainPage = renderDashboard();
+
+    if (showGlobalBack) {
+      mainPage = mainPage.replace(
+        /<div class="page-wrap"([^>]*)>/,
+        `<div class="page-wrap"$1><div class="nav-back-row no-print"><button type="button" class="btn-back" id="navBackBtn">${icon("arrowLeft", 15)}<span>Anterior</span></button></div>`
+      );
+    }
 
     const miamiClock = new Intl.DateTimeFormat("es-US", {
       timeZone: "America/New_York",
@@ -2044,10 +2075,10 @@
 
           <div class="rail-footer">
             <div class="actor-row">
-              <span class="actor-avatar">${esc(ui.currentUser?.initials || "SM")}</span>
+              <span class="actor-avatar">${esc(ui.currentUser?.initials || "DM")}</span>
               <div style="min-width:0">
-                <div style="font-size:0.84rem;font-weight:600;color:#fff">${esc(ui.currentUser?.name || "Sofía Morales")}</div>
-                <div style="font-size:0.71rem;color:var(--rail-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ui.currentUser?.roleLabel || "Administradora · Miami")}</div>
+                <div style="font-size:0.84rem;font-weight:600;color:#fff">${esc(ui.currentUser?.name || "Demo")}</div>
+                <div style="font-size:0.71rem;color:var(--rail-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ui.currentUser?.roleLabel || "Administrador · Miami")}</div>
               </div>
             </div>
             <div class="mode-switch-grid">
@@ -2059,16 +2090,69 @@
         </aside>
 
         <header class="mobile-bar">
-          <div style="display:flex;align-items:center;gap:0.5rem;cursor:pointer" data-nav="home">
-            <img src="assets/prime-badge.svg" alt="Prime" width="32" height="32" style="border-radius:8px">
-            <strong style="font-family:var(--font-display);font-size:0.95rem">Prime Ops · Miami</strong>
+          <div class="mobile-bar-left">
+            <button type="button" class="menu-burger-btn" id="openMobileMenuBtn" aria-label="Abrir menú lateral" aria-expanded="${ui.mobileMenuOpen ? "true" : "false"}">
+              ${icon("menu", 20)}
+            </button>
+            <div style="display:flex;align-items:center;gap:0.48rem;min-width:0;cursor:pointer" data-nav="home">
+              <img src="assets/prime-badge.svg" alt="Prime" width="28" height="28" style="border-radius:7px;flex-shrink:0">
+              <strong style="font-family:var(--font-display);font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sectionTitles[ui.section] || "Prime Ops")}</strong>
+            </div>
           </div>
-          <div style="display:flex;gap:0.4rem">
-            <button type="button" class="btn btn-sm" style="background:var(--rail-raised);color:#fff;border-color:var(--rail-line)" data-nav-cal="map">${icon("routeMap", 14)} Rutas</button>
-            <button type="button" class="btn btn-sm" style="background:var(--brand);color:#fff;border-color:var(--brand)" data-switch-mode="tecnico">${icon("mobile", 14)} Técnico</button>
-            <button type="button" class="btn btn-sm" style="background:var(--rail-raised);color:#fca5a5;border-color:var(--rail-line)" data-logout-trigger="1" aria-label="Cerrar sesión">${icon("logout", 14)}</button>
+          <div class="mobile-bar-actions">
+            <button type="button" class="mobile-icon-btn" data-nav="alerts" aria-label="Alertas">
+              ${icon("bell", 16)}
+              ${alerts.length ? `<span class="mobile-alert-dot">${alerts.length}</span>` : ""}
+            </button>
+            <button type="button" class="mobile-icon-btn mobile-icon-btn--brand" data-switch-mode="tecnico">
+              ${icon("mobile", 15)}<span>Técnico</span>
+            </button>
           </div>
         </header>
+
+        <div class="mobile-drawer-backdrop${ui.mobileMenuOpen ? " is-open" : ""}" id="mobileDrawerBackdrop"></div>
+        <aside class="mobile-drawer${ui.mobileMenuOpen ? " is-open" : ""}" id="mobileDrawer" aria-label="Menú lateral">
+          <div class="mobile-drawer-head">
+            <div style="display:flex;align-items:center;gap:0.6rem">
+              <img src="assets/prime-badge.svg" alt="Prime" width="34" height="34" style="border-radius:9px">
+              <div>
+                <span class="rail-brand-title" style="font-size:0.95rem">Prime Detailing</span>
+                <span class="rail-brand-sub">Miami, FL</span>
+              </div>
+            </div>
+            <button type="button" class="mobile-drawer-close" id="closeMobileMenuBtn" aria-label="Cerrar menú">${icon("close", 18)}</button>
+          </div>
+          <div class="rail-scroll" style="padding:0.85rem">
+            <nav class="rail-nav" aria-label="Menú móvil">
+              ${navItems.map((it) => {
+                const isAct = it.key === "routes"
+                  ? (ui.section === "calendar" && ui.calMode === "map")
+                  : (it.key === "calendar" ? (ui.section === "calendar" && ui.calMode !== "map") : ui.section === it.key);
+                const attr = it.calMode ? `data-nav-cal="${it.calMode}"` : `data-nav="${it.key}"`;
+                return `
+                <button type="button" class="rail-link${isAct ? " is-active" : ""}" ${attr}>
+                  ${icon(it.icon, 18)}
+                  <span>${it.label}</span>
+                  ${it.badge ? `<span class="rail-badge">${it.badge}</span>` : ""}
+                </button>`;
+              }).join("")}
+            </nav>
+          </div>
+          <div class="rail-footer">
+            <div class="actor-row">
+              <span class="actor-avatar">${esc(ui.currentUser?.initials || "DM")}</span>
+              <div style="min-width:0">
+                <div style="font-size:0.84rem;font-weight:600;color:#fff">${esc(ui.currentUser?.name || "Demo")}</div>
+                <div style="font-size:0.71rem;color:var(--rail-text)">demo@gmail.com</div>
+              </div>
+            </div>
+            <div class="mode-switch-grid">
+              <button type="button" class="mode-mini-btn" data-switch-mode="tecnico">${icon("mobile", 14)}<span>App Técnico</span></button>
+              <button type="button" class="mode-mini-btn" data-reset-demo="1">${icon("refresh", 14)}<span>Reset</span></button>
+              <button type="button" class="mode-mini-btn" data-logout-trigger="1" style="grid-column:span 2;border-color:rgba(248,113,113,0.28);color:#fca5a5">${icon("logout", 14)}<span>Cerrar sesión</span></button>
+            </div>
+          </div>
+        </aside>
 
         <div class="content-col">
           <header class="topbar">
@@ -2173,22 +2257,19 @@
 
     document.querySelectorAll("[data-instant-user]").forEach((b) => {
       b.addEventListener("click", () => {
-        const u = (db.users || []).find((x) => x.id === b.dataset.instantUser);
-        if (!u) return;
+        const u = (db.users || [])[0] || defaultAdmin;
         ui.currentUser = u;
-        ui.loginRole = u.role;
         ui.loginEmail = u.email;
         ui.loginPassword = u.password;
         ui.loginError = "";
         saveSession(u);
-        if (u.role === "tecnico") {
+        if (ui.loginRole === "tecnico") {
           ui.mode = "tecnico";
-          if (u.techId) ui.activeTechUser = u.techId;
         } else {
           ui.mode = "admin";
           ui.section = "home";
         }
-        showToast(`Bienvenido(a), ${u.name}`);
+        showToast(`Bienvenido, ${u.name}`);
         renderAll();
       });
     });
@@ -2198,6 +2279,8 @@
       ui.mode = "login";
       ui.selectedApptId = null;
       ui.worksheetApptId = null;
+      ui.mobileMenuOpen = false;
+      ui.navStack = [];
       renderDrawer();
       showToast("Sesión cerrada correctamente");
       renderAll();
@@ -2205,8 +2288,55 @@
     const logoutBtn = document.getElementById("logoutSystemBtn");
     if (logoutBtn) logoutBtn.addEventListener("click", doLogout);
     document.querySelectorAll("[data-logout-trigger]").forEach((b) => b.addEventListener("click", doLogout));
+    const pushHistory = () => {
+      const snap = { section: ui.section, calMode: ui.calMode, selectedCustomerId: ui.selectedCustomerId };
+      const last = ui.navStack[ui.navStack.length - 1];
+      if (!last || last.section !== snap.section || last.calMode !== snap.calMode || last.selectedCustomerId !== snap.selectedCustomerId) {
+        ui.navStack.push(snap);
+        if (ui.navStack.length > 20) ui.navStack.shift();
+      }
+    };
+
+    const setMobileDrawer = (open) => {
+      ui.mobileMenuOpen = open;
+      const dr = document.getElementById("mobileDrawer");
+      const bd = document.getElementById("mobileDrawerBackdrop");
+      const bg = document.getElementById("openMobileMenuBtn");
+      if (dr) dr.classList.toggle("is-open", open);
+      if (bd) bd.classList.toggle("is-open", open);
+      if (bg) bg.setAttribute("aria-expanded", String(open));
+    };
+
+    const openMenuBtn = document.getElementById("openMobileMenuBtn");
+    const closeMenuBtn = document.getElementById("closeMobileMenuBtn");
+    const drawerBd = document.getElementById("mobileDrawerBackdrop");
+    if (openMenuBtn) openMenuBtn.addEventListener("click", () => setMobileDrawer(true));
+    if (closeMenuBtn) closeMenuBtn.addEventListener("click", () => setMobileDrawer(false));
+    if (drawerBd) drawerBd.addEventListener("click", () => setMobileDrawer(false));
+
+    const navBackBtn = document.getElementById("navBackBtn");
+    if (navBackBtn) {
+      navBackBtn.addEventListener("click", () => {
+        const prev = ui.navStack.pop();
+        if (prev) {
+          ui.section = prev.section;
+          ui.calMode = prev.calMode || "day";
+          ui.selectedCustomerId = prev.selectedCustomerId || null;
+        } else {
+          ui.section = "home";
+          ui.selectedCustomerId = null;
+        }
+        ui.worksheetApptId = null;
+        ui.invoiceApptId = null;
+        ui.mobileMenuOpen = false;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
     document.querySelectorAll("[data-switch-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        ui.mobileMenuOpen = false;
         ui.mode = btn.dataset.switchMode;
         ui.worksheetApptId = null;
         renderAll();
@@ -2215,20 +2345,28 @@
 
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        ui.section = btn.dataset.nav;
+        const target = btn.dataset.nav;
+        if (target !== ui.section || ui.selectedCustomerId) pushHistory();
+        ui.mobileMenuOpen = false;
+        ui.section = target;
         ui.selectedCustomerId = null;
         ui.worksheetApptId = null;
         ui.invoiceApptId = null;
         ui.orderPreset = null;
         renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
     document.querySelectorAll("[data-nav-cal]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const targetMode = btn.dataset.navCal;
+        if (ui.section !== "calendar" || ui.calMode !== targetMode) pushHistory();
+        ui.mobileMenuOpen = false;
         ui.section = "calendar";
-        ui.calMode = btn.dataset.navCal;
+        ui.calMode = targetMode;
         renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
@@ -2256,16 +2394,17 @@
       });
     });
 
+    const doReset = () => {
+      db = Store.resetDB();
+      ui.selectedApptId = null;
+      ui.worksheetApptId = null;
+      ui.mobileMenuOpen = false;
+      showToast("Datos demo de Miami restaurados");
+      renderAll();
+    };
     const resetBtn = document.getElementById("resetDemoBtn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        db = Store.resetDB();
-        ui.selectedApptId = null;
-        ui.worksheetApptId = null;
-        showToast("Datos demo de Miami restaurados");
-        renderAll();
-      });
-    }
+    if (resetBtn) resetBtn.addEventListener("click", doReset);
+    document.querySelectorAll("[data-reset-demo]").forEach((b) => b.addEventListener("click", doReset));
 
     // Technician Portal header controls
     const techSwitch = document.getElementById("techActorSwitch");
@@ -2505,7 +2644,7 @@
           inspection: null,
           photos: [],
           checklistDone: {},
-          history: [{ at: "Ahora", text: "Pedido creado por Sofía Morales en el panel" }]
+          history: [{ at: "Ahora", text: "Pedido creado por Demo en el panel" }]
         };
         db.appointments.push(newAppt);
         Store.saveDB(db);

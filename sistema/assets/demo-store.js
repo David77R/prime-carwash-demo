@@ -1,6 +1,6 @@
 /* Shared client-side persistence & Miami Carwash seed store for Prime Mobile Detailing Demo */
 (function (global) {
-  const STORAGE_KEY = "prime_carwash_sistema_db_v3";
+  const STORAGE_KEY = "prime_carwash_sistema_db_v4";
 
   function pad(n) {
     return String(n).padStart(2, "0");
@@ -138,25 +138,14 @@
       },
       users: [
         {
-          id: "usr-admin-1",
+          id: "usr-demo",
           email: "demo@gmail.com",
           password: "demo123",
-          name: "Sofía Morales",
-          initials: "SM",
+          name: "Demo",
+          initials: "DM",
           role: "admin",
-          roleLabel: "Administradora General · Miami",
-          unit: "Sede Brickell · Despacho Central"
-        },
-        {
-          id: "usr-tech-1",
-          email: "demo@gmail.com",
-          password: "demo123",
-          name: "Carlos Méndez",
-          initials: "CM",
-          role: "tecnico",
-          techId: "tech-1",
-          roleLabel: "Técnico Líder · Van Móvil #1",
-          unit: "Ruta Brickell / Miami Beach / Key Biscayne"
+          roleLabel: "Administrador · Miami",
+          unit: "Sede Brickell · Miami, FL"
         }
       ],
       services: [
@@ -321,7 +310,7 @@
         }
       ],
       agents: [
-        { id: "ag-1", name: "Sofía Morales", role: "admin", email: "demo@gmail.com", phone: "(305) 555-0110", commissionPct: 0, active: true },
+        { id: "ag-1", name: "Demo", role: "admin", email: "demo@gmail.com", phone: "(305) 555-0110", commissionPct: 0, active: true },
         { id: "ag-2", name: "Valeria Ríos", role: "agent", email: "valeria@primemobiledetailing.com", phone: "(305) 555-0124", commissionPct: 8, active: true }
       ],
       customers: [
@@ -555,7 +544,7 @@
           inspection: null,
           photos: [],
           checklistDone: {},
-          history: [{ at: "Ayer 5:10 PM", text: "Cita confirmada por Sofía Morales" }]
+          history: [{ at: "Ayer 5:10 PM", text: "Cita confirmada por Demo" }]
         },
         {
           id: "apt-1004",
